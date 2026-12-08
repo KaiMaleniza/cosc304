@@ -468,6 +468,29 @@ tbody tr:nth-child(even) {
   font-size: 0.9rem;
 }
 
+.product-detail-image {
+  display: block;
+  width: min(100%, 480px);
+  height: auto;
+  margin: 1rem 0;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+  background: #e8f1e9;
+}
+
+.shipment-test-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.shipment-test-actions form {
+  margin: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+
 .product-card-content {
   display: flex;
   flex: 1;

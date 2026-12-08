@@ -3,13 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kai &amp; Manhar Grocery</title>
+  <title>Manhar and Kai's Games</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
 <header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="/">Kai &amp; Manhar Grocery</a>
+    <a class="brand" href="/">Manhar and Kai's Games</a>
     <nav class="site-nav" aria-label="Primary navigation">
       <a href="/">Home</a>
       <a href="/listprod">Shop</a>
@@ -28,7 +28,7 @@
 
 <main class="page-content home-page">
   <section class="hero">
-    <p class="eyebrow">Welcome to Kai &amp; Manhar Grocery</p>
+    <p class="eyebrow">Welcome to Manhar and Kai's Games</p>
     <h1>Your neighborhood shop, online.</h1>
     <p>Browse the catalog, find what you need, and manage your shopping cart.</p>
     <div class="hero-actions">
@@ -79,11 +79,19 @@
 
   <details class="utility-panel">
     <summary>Shipment test links</summary>
-    <p>Use these links to test shipping with the sample database:</p>
-    <p><a href="/ship?orderId=1">Process order 1</a> |
-       <a href="/ship?orderId=3">Process order 3</a></p>
+    <p>Use these controls to test shipping with the sample database:</p>
+    <div class="shipment-test-actions">
+      <form method="post" action="/ship">
+        <input type="hidden" name="orderId" value="1">
+        <button type="submit">Process order 1</button>
+      </form>
+      <form method="post" action="/ship">
+        <input type="hidden" name="orderId" value="3">
+        <button type="submit">Process order 3</button>
+      </form>
+    </div>
   </details>
 </main>
-<footer class="site-footer">Kai &amp; Manhar Grocery</footer>
+<footer class="site-footer">Manhar and Kai's Games</footer>
 </body>
 </html>

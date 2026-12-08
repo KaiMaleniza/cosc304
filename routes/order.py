@@ -105,7 +105,7 @@ def place_order():
         content += "</tbody></table>"
         content += f"<h3>Total Amount: {format_currency(total_amount)}</h3>"
 
-        return html_page("Kai & Manhar Grocery Order Processing", content)
+        return html_page("Manhar and Kai's Games Order Processing", content)
 
     except Exception:
         current_app.logger.exception("Unable to process order")

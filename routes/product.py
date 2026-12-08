@@ -2,13 +2,51 @@
 
 import hmac
 import secrets
+from textwrap import wrap
 
-from flask import Blueprint, current_app, redirect, request, session, url_for
+from flask import Blueprint, Response, current_app, redirect, request, session, url_for
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
 from routes.auth import require_login
 
 bp = Blueprint("product", __name__)
+
+
+@bp.get("/product-art.svg")
+def product_art():
+    title = request.args.get("title", "Board Game")[:80]
+    category = request.args.get("category", "Board Games")[:50]
+    title_lines = wrap(title, width=22)[:2] or ["Board Game"]
+    if len(wrap(title, width=22)) > 2:
+        title_lines[-1] = title_lines[-1][:19] + "..."
+    title_svg = "".join(
+        f'<text x="240" y="{184 + index * 34}" text-anchor="middle" '
+        f'font-size="27" font-weight="700">{escape_html(line)}</text>'
+        for index, line in enumerate(title_lines)
+    )
+    svg = f"""<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 320">
+      <rect width="480" height="320" rx="24" fill="#e8f1e9"/>
+      <rect x="18" y="18" width="444" height="284" rx="18"
+            fill="#174b3a"/>
+      <path d="M42 70h396M42 250h396" stroke="#d7edc4"
+            stroke-width="2" opacity=".65"/>
+      <g fill="#d7edc4" opacity=".9">
+        <circle cx="92" cy="111" r="13"/><circle cx="388" cy="111" r="13"/>
+        <circle cx="92" cy="220" r="13"/><circle cx="388" cy="220" r="13"/>
+      </g>
+      <g fill="#ffffff">
+        <rect x="208" y="67" width="64" height="42" rx="9"/>
+        <circle cx="225" cy="81" r="4"/><circle cx="255" cy="95" r="4"/>
+      </g>
+      <g fill="#ffffff" font-family="Arial, sans-serif">
+        {title_svg}
+      </g>
+      <text x="240" y="278" text-anchor="middle" fill="#d7edc4"
+            font-family="Arial, sans-serif" font-size="15" letter-spacing="2">
+        {escape_html(category.upper())}
+      </text>
+    </svg>"""
+    return Response(svg, mimetype="image/svg+xml")
 
 
 def _review_csrf_token():
@@ -171,6 +209,16 @@ def product_details():
         if has_database_image:
             src = url_for("display_image.display_image", id=product_id)
             images += f'<img src="{escape_html(src)}" alt="{safe_name}"><br>'
+        if not images:
+            art_url = url_for(
+                "product.product_art",
+                title=name,
+                category="Board Games",
+            )
+            images = (
+                f'<img class="product-detail-image" src="{escape_html(art_url)}" '
+                f'alt="Illustration for {safe_name}">'
+            )
 
         cart_url = url_for(
             "addcart.add_to_cart",

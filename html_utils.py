@@ -31,7 +31,7 @@ def html_page(title, body):
       <body>
         <header class="site-header">
           <div class="header-inner">
-            <a class="brand" href="/">Kai &amp; Manhar Grocery</a>
+            <a class="brand" href="/">Manhar and Kai's Games</a>
             <nav class="site-nav" aria-label="Primary navigation">
               <a href="/">Home</a>
               <a href="/listprod">Shop</a>
@@ -44,6 +44,6 @@ def html_page(title, body):
           </div>
         </header>
         <main class="page-content">{body}</main>
-        <footer class="site-footer">Kai &amp; Manhar Grocery</footer>
+        <footer class="site-footer">Manhar and Kai's Games</footer>
       </body>
     </html>"""

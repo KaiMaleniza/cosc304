@@ -69,7 +69,7 @@ def list_orders():
 
             content += "</tbody></table>"
 
-        return html_page("Kai & Manhar Grocery Order List", content)
+        return html_page("Manhar and Kai's Games Order List", content)
 
     except Exception:
         current_app.logger.exception("Unable to list orders")

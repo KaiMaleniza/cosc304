@@ -206,9 +206,14 @@ def list_products():
                         'loading="lazy" decoding="async">'
                     )
                 else:
+                    image_src = url_for(
+                        "product.product_art",
+                        title=prod_name,
+                        category=category_name or "Board Games",
+                    )
                     image = (
-                        '<div class="product-image-placeholder" aria-hidden="true">'
-                        "Image coming soon</div>"
+                        f'<img src="{escape_html(image_src)}" alt="Illustration for '
+                        f'{safe_name}" loading="lazy" decoding="async">'
                     )
                 content += (
                     '<article class="product-card">'
@@ -231,7 +236,7 @@ def list_products():
             content += "</div>"
         content += "</section>"
 
-        return html_page("Kai & Manhar Grocery", content)
+        return html_page("Manhar and Kai's Games", content)
     except Exception:
         current_app.logger.exception("Unable to list products")
         return html_page(

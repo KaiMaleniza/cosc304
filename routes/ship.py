@@ -1,4 +1,4 @@
-"""Process one order as an all-or-nothing shipment."""
+"""Process an order as an all-or-nothing, one-time shipment."""
 
 from flask import Blueprint, current_app, request
 from db import get_connection
@@ -7,9 +7,9 @@ from html_utils import escape_html, html_page
 bp = Blueprint("ship", __name__)
 
 
-@bp.get("/ship")
+@bp.post("/ship")
 def ship_order():
-    raw_order_id = request.args.get("orderId", "")
+    raw_order_id = request.form.get("orderId", "")
 
     try:
         order_id = int(raw_order_id)
@@ -27,6 +27,19 @@ def ship_order():
         connection = get_connection()
         cursor = connection.cursor()
         cursor.execute(
+            """SELECT shipmentId FROM shipment WITH (UPDLOCK, HOLDLOCK)
+               WHERE orderId = ?""",
+            (order_id,),
+        )
+        if cursor.fetchone() is not None:
+            connection.rollback()
+            return html_page("Shipment Processing", f"""
+                <h1>Order Already Shipped</h1>
+                <p>Order {escape_html(order_id)} has already been shipped.</p>
+                <p><a href="/">Main Page</a></p>
+            """), 409
+
+        cursor.execute(
             "SELECT productId, quantity FROM orderproduct WHERE orderId = ?",
             (order_id,),
         )
@@ -39,12 +52,7 @@ def ship_order():
                 <p><a href="/">Main Page</a></p>
             """), 404
 
-        cursor.execute(
-            """INSERT INTO shipment (shipmentDate, shipmentDesc, warehouseId)
-               VALUES (GETDATE(), ?, 1)""",
-            (f"Shipment for order {order_id}",),
-        )
-
+        inventory_updates = []
         for product_id, ordered_quantity in items:
             if ordered_quantity is None or ordered_quantity <= 0:
                 connection.rollback()
@@ -55,7 +63,7 @@ def ship_order():
                 """), 400
 
             cursor.execute(
-                """SELECT quantity FROM productinventory
+                """SELECT quantity FROM productinventory WITH (UPDLOCK, HOLDLOCK)
                    WHERE productId = ? AND warehouseId = 1""",
                 (product_id,),
             )
@@ -79,6 +87,16 @@ def ship_order():
                     <p><a href="/">Main Page</a></p>
                 """), 400
 
+            inventory_updates.append((product_id, ordered_quantity))
+
+        cursor.execute(
+            """INSERT INTO shipment
+               (shipmentDate, shipmentDesc, warehouseId, orderId)
+               VALUES (GETDATE(), ?, 1, ?)""",
+            (f"Shipment for order {order_id}", order_id),
+        )
+
+        for product_id, ordered_quantity in inventory_updates:
             cursor.execute(
                 """UPDATE productinventory
                    SET quantity = quantity - ?

@@ -114,8 +114,12 @@ CREATE TABLE shipment (
     shipmentId          INT IDENTITY,
     shipmentDate        DATETIME,   
     shipmentDesc        VARCHAR(100),   
-    warehouseId         INT, 
+    warehouseId         INT,
+    orderId             INT NOT NULL,
     PRIMARY KEY (shipmentId),
+    CONSTRAINT UQ_shipment_orderId UNIQUE (orderId),
+    CONSTRAINT FK_shipment_ordersummary
+        FOREIGN KEY (orderId) REFERENCES ordersummary(orderId),
     FOREIGN KEY (warehouseId) REFERENCES warehouse(warehouseId)
         ON UPDATE CASCADE ON DELETE NO ACTION
 );
