@@ -2,7 +2,7 @@
 
 from flask import Blueprint, current_app, session
 from db import get_connection
-from html_utils import escape_html, html_page
+from html_utils import escape_html, format_currency, html_page
 from routes.auth import require_login
 
 bp = Blueprint("customer", __name__)
@@ -19,19 +19,62 @@ def customer_information():
     try:
         connection = get_connection()
         cursor = connection.cursor()
-        cursor.execute("""
+        cursor.execute(
+            """
             SELECT firstName, lastName, email, phonenum, address,
                    city, state, postalCode, country
             FROM customer
             WHERE userid = ?
-        """, (username,))
+        """,
+            (username,),
+        )
         row = cursor.fetchone()
         if row is None:
-            return html_page("Customer Information", """
+            return (
+                html_page(
+                    "Customer Information",
+                    """
                 <h1>Customer Information</h1>
                 <p>No customer record was found for the logged-in user.</p>
                 <p><a href="/">Main Page</a></p>
-            """), 404
+            """,
+                ),
+                404,
+            )
+
+        cursor.execute(
+            """
+            SELECT os.orderId, os.orderDate, os.totalAmount,
+                   p.productName, op.quantity, op.price
+            FROM ordersummary os
+            JOIN customer c ON c.customerId = os.customerId
+            LEFT JOIN orderproduct op ON op.orderId = os.orderId
+            LEFT JOIN product p ON p.productId = op.productId
+            WHERE c.userid = ?
+            ORDER BY os.orderDate DESC, os.orderId DESC, op.productId
+        """,
+            (username,),
+        )
+        order_rows = cursor.fetchall()
+        orders = {}
+        for (
+            order_id,
+            order_date,
+            total_amount,
+            product_name,
+            quantity,
+            price,
+        ) in order_rows:
+            order = orders.setdefault(
+                order_id,
+                {
+                    "date": order_date,
+                    "total": total_amount,
+                    "items": [],
+                },
+            )
+            if product_name is not None:
+                order["items"].append((product_name, quantity, price))
 
         first_name, last_name, email, phone, address, city, state, postal, country = row
         values = (
@@ -46,20 +89,66 @@ def customer_information():
         )
         table = "<table border='1' cellpadding='8'><tbody>"
         for label, value in values:
-            table += f"<tr><th>{escape_html(label)}</th><td>{escape_html(value)}</td></tr>"
+            table += (
+                f"<tr><th>{escape_html(label)}</th><td>{escape_html(value)}</td></tr>"
+            )
         table += "</tbody></table>"
-        return html_page("Customer Information", f"""
+
+        history = "<h2>Order History</h2>"
+        if not orders:
+            history += "<p>You have no orders yet.</p>"
+        else:
+            for order_id, order in orders.items():
+                total = (
+                    format_currency(order["total"])
+                    if order["total"] is not None
+                    else "Not available"
+                )
+                history += (
+                    "<section>"
+                    f"<h3>Order #{escape_html(order_id)}</h3>"
+                    f"<p><strong>Date:</strong> {escape_html(order['date'])}<br>"
+                    f"<strong>Total:</strong> {total}</p>"
+                )
+                if order["items"]:
+                    history += "<ul>"
+                    for product_name, quantity, price in order["items"]:
+                        item_price = (
+                            f"{format_currency(price)} each"
+                            if price is not None
+                            else "Price unavailable"
+                        )
+                        history += (
+                            f"<li>{escape_html(product_name)} "
+                            f"(Quantity: {escape_html(quantity)}) - {item_price}</li>"
+                        )
+                    history += "</ul>"
+                else:
+                    history += "<p>No item details are available for this order.</p>"
+                history += "</section>"
+
+        return html_page(
+            "Customer Information",
+            f"""
             <h1>Customer Information</h1>
             {table}
+            {history}
             <p><a href="/">Main Page</a></p>
-        """)
+        """,
+        )
     except Exception:
         current_app.logger.exception("Unable to retrieve customer information")
-        return html_page("Customer Information", """
+        return (
+            html_page(
+                "Customer Information",
+                """
             <h1>Customer Information</h1>
             <p>Unable to retrieve customer information.</p>
             <p><a href="/">Main Page</a></p>
-        """), 500
+        """,
+            ),
+            500,
+        )
     finally:
         if connection is not None:
             connection.close()

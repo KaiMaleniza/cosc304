@@ -1,24 +1,89 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Kai &amp; Manhar Grocery Main Page</title></head>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kai &amp; Manhar Grocery</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
 <body>
-<h1 style="text-align:center">Welcome to Kai &amp; Manhar Grocery</h1>
-<h2 style="text-align:center"><a href="/listprod">Begin Shopping</a></h2>
-<h2 style="text-align:center"><a href="/listorder">List All Orders</a></h2>
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" href="/">Kai &amp; Manhar Grocery</a>
+    <nav class="site-nav" aria-label="Primary navigation">
+      <a href="/">Home</a>
+      <a href="/listprod">Shop</a>
+      <a href="/showcart">Cart</a>
+      <a href="/listorder">All Orders</a>
+      <a href="/customer">Customer Information</a>
+      <a href="/admin">Admin Report</a>
+      {% if user_name %}
+      <a href="/logout">Log out</a>
+      {% else %}
+      <a href="/login">Log in</a>
+      {% endif %}
+    </nav>
+  </div>
+</header>
 
-{% if user_name %}
-<h3 style="text-align:center">Signed in as: {{ user_name }}</h3>
-<h2 style="text-align:center"><a href="/logout">Log Out</a></h2>
-{% else %}
-<h2 style="text-align:center"><a href="/login">Log In</a></h2>
-{% endif %}
+<main class="page-content home-page">
+  <section class="hero">
+    <p class="eyebrow">Welcome to Kai &amp; Manhar Grocery</p>
+    <h1>Your neighborhood shop, online.</h1>
+    <p>Browse the catalog, find what you need, and manage your shopping cart.</p>
+    <div class="hero-actions">
+      <a class="button" href="/listprod">Browse products</a>
+      <a class="button button-secondary" href="/showcart">View cart</a>
+    </div>
+    {% if user_name %}
+    <p class="signed-in">Signed in as <strong>{{ user_name }}</strong></p>
+    {% endif %}
+  </section>
 
-<h2 style="text-align:center"><a href="/customer">Customer Information</a></h2>
-<h2 style="text-align:center"><a href="/admin">Administrator Report</a></h2>
-<h3 style="text-align:center">Shipment Tests</h3>
-<p style="text-align:center"><a href="/ship?orderId=1">Process order 1</a> |
-   <a href="/ship?orderId=3">Process order 3</a></p>
-<p style="text-align:center"><small>Shipment processing changes inventory once implemented.
-Use the sample database for these tests.</small></p>
+  <section class="link-section" aria-labelledby="store-links-heading">
+    <h2 id="store-links-heading">Store links</h2>
+    <div class="link-grid">
+      <a class="link-card" href="/listprod">
+        <h3>Shop products</h3>
+        <p>Search, filter, and sort the product catalog.</p>
+      </a>
+      <a class="link-card" href="/showcart">
+        <h3>Shopping cart</h3>
+        <p>Review the products in your cart.</p>
+      </a>
+      <a class="link-card" href="/listorder">
+        <h3>All orders</h3>
+        <p>View orders and their products.</p>
+      </a>
+      <a class="link-card" href="/customer">
+        <h3>Customer information</h3>
+        <p>View customer details.</p>
+      </a>
+      <a class="link-card" href="/admin">
+        <h3>Administrator report</h3>
+        <p>Review sales summaries and daily totals.</p>
+      </a>
+      {% if user_name %}
+      <a class="link-card" href="/logout">
+        <h3>Log out</h3>
+        <p>End your current session.</p>
+      </a>
+      {% else %}
+      <a class="link-card" href="/login">
+        <h3>Log in</h3>
+        <p>Sign in to your account.</p>
+      </a>
+      {% endif %}
+    </div>
+  </section>
+
+  <details class="utility-panel">
+    <summary>Shipment test links</summary>
+    <p>Use these links to test shipping with the sample database:</p>
+    <p><a href="/ship?orderId=1">Process order 1</a> |
+       <a href="/ship?orderId=3">Process order 3</a></p>
+  </details>
+</main>
+<footer class="site-footer">Kai &amp; Manhar Grocery</footer>
 </body>
 </html>
