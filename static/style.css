@@ -206,6 +206,138 @@ tbody tr:nth-child(even) {
   background: #f8faf8;
 }
 
+.report-filter-form {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.report-filter-form label {
+  flex: 1 1 12rem;
+  margin: 0;
+}
+
+.report-filter-form input {
+  width: 100%;
+}
+
+.report-section {
+  margin: 1.5rem 0;
+  padding: clamp(1rem, 2.5vw, 1.5rem);
+  background: #f7faf7;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+}
+
+.report-section > h2 {
+  margin-top: 0;
+}
+
+.report-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 0.8rem;
+}
+
+.report-metric {
+  min-width: 0;
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+.report-metric h3 {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.report-metric-value {
+  margin: 0.45rem 0 0;
+  color: var(--brand-dark);
+  font-size: 1.35rem;
+  font-weight: 800;
+}
+
+.report-metric p:last-child:not(.report-metric-value) {
+  margin: 0.3rem 0 0;
+  font-size: 0.9rem;
+}
+
+.report-chart-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 0 1rem;
+}
+
+.report-chart {
+  display: grid;
+  gap: 0.8rem;
+  margin: 1.2rem 0;
+}
+
+.report-chart-row {
+  display: grid;
+  grid-template-columns: minmax(5rem, 8rem) minmax(3rem, 1fr) minmax(5rem, auto);
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.report-chart-label {
+  overflow: hidden;
+  color: var(--ink);
+  font-size: 0.88rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.report-chart-track {
+  display: block;
+  height: 0.85rem;
+  overflow: hidden;
+  background: #e5ece7;
+  border-radius: 99px;
+}
+
+.report-chart-bar {
+  display: block;
+  height: 100%;
+  min-width: 0;
+  border-radius: inherit;
+}
+
+.report-chart-bar--daily {
+  background: var(--brand);
+}
+
+.report-chart-bar--category {
+  background: #6b9f62;
+}
+
+.report-chart-bar--product {
+  background: #5584a3;
+}
+
+.report-chart-value {
+  color: var(--brand-dark);
+  font-size: 0.82rem;
+  text-align: right;
+}
+
+.chart-empty,
+.report-error {
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-radius: 0.5rem;
+}
+
+.report-error {
+  border: 1px solid #e6aaa0;
+  color: #8a2f24;
+}
+
 .product-search-panel {
   margin-bottom: 2rem;
   padding: clamp(1.1rem, 3vw, 1.75rem);
@@ -417,6 +549,112 @@ tbody tr:nth-child(even) {
   margin-top: 0;
 }
 
+.review-section {
+  margin: 2rem 0;
+  padding: clamp(1.1rem, 3vw, 1.75rem);
+  background: #f7faf7;
+  border: 1px solid var(--border);
+  border-radius: 0.8rem;
+}
+
+.review-section-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.review-section-heading h2 {
+  margin: 0;
+}
+
+.review-summary {
+  margin-bottom: 0.2rem;
+  font-weight: 700;
+}
+
+.review-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.25rem 0;
+}
+
+.product-review {
+  padding: 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+}
+
+.review-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.review-meta time {
+  margin-left: auto;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.review-comment {
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.no-reviews {
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border-radius: 0.6rem;
+}
+
+.review-form {
+  display: grid;
+  max-width: 720px;
+  grid-template-columns: minmax(150px, 220px) 1fr;
+  align-items: start;
+  gap: 1rem;
+}
+
+.review-form label {
+  width: 100%;
+}
+
+.review-form textarea {
+  width: 100%;
+  min-height: 7rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #9aaca1;
+  border-radius: 0.4rem;
+  color: var(--ink);
+  font: inherit;
+  resize: vertical;
+}
+
+.review-form button {
+  justify-self: start;
+}
+
+.review-error,
+.review-notice {
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+}
+
+.review-error {
+  background: #fff3f0;
+  border: 1px solid #e6aaa0;
+  color: #8a2f24;
+}
+
+.review-notice {
+  background: #e8f1e9;
+  color: var(--brand-dark);
+}
+
 .home-page {
   padding: 0;
   background: transparent;
@@ -534,6 +772,19 @@ tbody tr:nth-child(even) {
     flex-direction: column;
   }
 
+  .review-section-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .review-meta time {
+    margin-left: 0;
+  }
+
+  .review-form {
+    grid-template-columns: 1fr;
+  }
+
   .product-grid {
     grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
     gap: 0.75rem;
@@ -556,5 +807,14 @@ tbody tr:nth-child(even) {
     display: block;
     overflow-x: auto;
     white-space: nowrap;
+  }
+
+  .report-chart-row {
+    grid-template-columns: minmax(4.5rem, 6rem) minmax(2.5rem, 1fr) minmax(4.5rem, auto);
+    gap: 0.4rem;
+  }
+
+  .report-chart-value {
+    font-size: 0.75rem;
   }
 }

@@ -6,22 +6,47 @@ from routes.admin import parse_report_dates
 
 
 class FakeCursor:
-    def __init__(self):
-        self.calls = 0
+    def __init__(self, daily_rows=None, category_rows=None, top_product_rows=None, summary=None):
+        self.executions = []
+        self.last_query = ""
+        self.daily_rows = daily_rows or []
+        self.category_rows = category_rows or []
+        self.top_product_rows = top_product_rows or []
+        self.summary = summary or (205.75, 5)
 
     def execute(self, sql, parameters=None):
-        self.calls += 1
+        self.last_query = sql
+        self.executions.append((sql, parameters))
 
     def fetchall(self):
-        return [(2026, 11, 20, 125.50, 3), (2026, 11, 21, 80.25, 2)]
+        if "YEAR(os.orderDate)" in self.last_query:
+            return self.daily_rows
+        if "GROUP BY c.categoryName" in self.last_query:
+            return self.category_rows
+        if "GROUP BY p.productId, p.productName" in self.last_query:
+            return self.top_product_rows
+        return []
 
     def fetchone(self):
-        return (205.75, 5)
+        return self.summary
 
 
 class FakeConnection:
-    def __init__(self):
-        self.cursor_instance = FakeCursor()
+    def __init__(self, cursor=None):
+        self.cursor_instance = cursor or FakeCursor(
+            daily_rows=[
+                (2026, 11, 20, 125.50, 3),
+                (2026, 11, 21, 80.25, 2),
+            ],
+            category_rows=[
+                ("Strategy Games", 150.25, 4),
+                ("Card Games", 55.50, 3),
+            ],
+            top_product_rows=[
+                ("CATAN Base Game", 4, 150.25),
+                ("Dutch Blitz", 3, 55.50),
+            ],
+        )
 
     def cursor(self):
         return self.cursor_instance
@@ -48,8 +73,11 @@ class AdminReportTests(unittest.TestCase):
 
     @patch("routes.admin.require_login", return_value=None)
     @patch("routes.admin.get_connection")
-    def test_admin_report_returns_summary_and_filtered_rows(self, get_connection, _require_login):
-        get_connection.return_value = FakeConnection()
+    def test_admin_report_returns_summary_and_charts_for_filtered_rows(
+        self, get_connection, _require_login
+    ):
+        connection = FakeConnection()
+        get_connection.return_value = connection
         with app.test_client() as client:
             with client.session_transaction() as session:
                 session["authenticatedUser"] = "tester"
@@ -60,6 +88,38 @@ class AdminReportTests(unittest.TestCase):
         self.assertIn("Sales summary", html)
         self.assertIn("$205.75", html)
         self.assertIn("2026-11-20", html)
+        self.assertIn("Average order", html)
+        self.assertIn("Sales over time", html)
+        self.assertIn("Sales by category", html)
+        self.assertIn("Top-selling products", html)
+        self.assertIn("Strategy Games", html)
+        self.assertIn("CATAN Base Game", html)
+        self.assertIn("report-chart-bar--daily", html)
+
+        self.assertEqual(len(connection.cursor_instance.executions), 4)
+        for sql, parameters in connection.cursor_instance.executions:
+            self.assertIn("os.orderDate >= ?", sql)
+            self.assertIn("os.orderDate < ?", sql)
+            self.assertEqual(parameters, ("2026-11-01", "2026-11-22"))
+
+    @patch("routes.admin.require_login", return_value=None)
+    @patch("routes.admin.get_connection")
+    def test_admin_report_shows_empty_charts_when_no_orders(
+        self, get_connection, _require_login
+    ):
+        cursor = FakeCursor(summary=(0, 0))
+        get_connection.return_value = FakeConnection(cursor)
+
+        with app.test_client() as client:
+            with client.session_transaction() as session:
+                session["authenticatedUser"] = "tester"
+            response = client.get("/admin")
+
+        html = response.get_data(as_text=True)
+        self.assertEqual(response.status_code, 200)
+        self.assertIn("No daily sales data", html)
+        self.assertIn("No category sales data", html)
+        self.assertIn("No product sales data", html)
 
     @patch("routes.admin.require_login", return_value=None)
     def test_admin_report_rejects_inverted_range(self, _require_login):

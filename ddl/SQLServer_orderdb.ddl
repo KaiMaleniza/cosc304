@@ -140,6 +140,8 @@ CREATE TABLE review (
     productId           INT,
     reviewComment       VARCHAR(1000),          
     PRIMARY KEY (reviewId),
+    CONSTRAINT CK_review_rating
+        CHECK (reviewRating IS NOT NULL AND reviewRating BETWEEN 1 AND 5),
     FOREIGN KEY (customerId) REFERENCES customer(customerId)
         ON UPDATE CASCADE ON DELETE CASCADE,
     FOREIGN KEY (productId) REFERENCES product(productId)
