@@ -13,3 +13,7 @@ open the sales report, and view/update warehouse stock and inventory prices,
 while customer-only pages require a customer account.
 For local development, set `ADMIN_USERNAME` and `ADMIN_PASSWORD` to override
 the default administrator credentials.
+
+Customers can create an account from the login page, then edit their name and
+contact/address details from the customer page. Login username and password
+are not editable through the profile form.

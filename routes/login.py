@@ -22,6 +22,7 @@ def login_page():
           </label></p>
           <p><button type="submit">Log In</button></p>
         </form>
+        <p><a href="{url_for('account.registration_form')}">Create a customer account</a></p>
         <p>Administrators: use <code>admin</code> / <code>admin</code>.</p>
         <p><a href="/">Main Page</a></p>
     """)

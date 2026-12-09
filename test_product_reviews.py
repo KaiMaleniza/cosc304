@@ -88,7 +88,7 @@ class ProductReviewTests(unittest.TestCase):
         self.assertIn("&lt;script&gt;bad()&lt;/script&gt;", html)
         self.assertIn("Log in</a> to leave a review.", html)
         self.assertNotIn("<script>bad()</script>", html)
-        self.assertIn("product-art.svg", html)
+        self.assertIn("Photo coming soon", html)
 
     @patch("routes.product.get_connection")
     def test_signed_in_customer_can_submit_a_validated_review(self, get_connection):

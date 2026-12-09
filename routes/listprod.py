@@ -5,6 +5,7 @@ from decimal import Decimal, InvalidOperation
 from flask import Blueprint, current_app, request, url_for
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
+from routes.product_images import product_image_src
 
 bp = Blueprint("listprod", __name__)
 
@@ -190,30 +191,16 @@ def list_products():
                 )
                 product_url = url_for("product.product_details", id=prod_id)
                 safe_name = escape_html(prod_name)
-                image = ""
-                if image_url:
-                    image_url = str(image_url).strip()
-                    if image_url.startswith(("http://", "https://")) or (
-                        image_url.startswith("/") and not image_url.startswith("//")
-                    ):
-                        image_src = image_url
-                    elif image_url.startswith("static/"):
-                        image_src = "/" + image_url
-                    else:
-                        image_src = "/static/" + image_url
+                image_src = product_image_src(prod_id, image_url)
+                if image_src:
                     image = (
                         f'<img src="{escape_html(image_src)}" alt="{safe_name}" '
                         'loading="lazy" decoding="async">'
                     )
                 else:
-                    image_src = url_for(
-                        "product.product_art",
-                        title=prod_name,
-                        category=category_name or "Board Games",
-                    )
                     image = (
-                        f'<img src="{escape_html(image_src)}" alt="Illustration for '
-                        f'{safe_name}" loading="lazy" decoding="async">'
+                        '<span class="product-image-placeholder" role="status">'
+                        "Photo coming soon</span>"
                     )
                 content += (
                     '<article class="product-card">'

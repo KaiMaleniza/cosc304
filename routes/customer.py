@@ -127,10 +127,18 @@ def customer_information():
                     history += "<p>No item details are available for this order.</p>"
                 history += "</section>"
 
+        account_message = session.pop("account_message", None)
+        account_notice = (
+            f'<p role="status">{escape_html(account_message)}</p>'
+            if account_message
+            else ""
+        )
         return html_page(
             "Customer Information",
             f"""
             <h1>Customer Information</h1>
+            {account_notice}
+            <p><a class="button" href="/account">Edit account details</a></p>
             {table}
             {history}
             <p><a href="/">Main Page</a></p>

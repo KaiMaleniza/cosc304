@@ -6,7 +6,7 @@ from flask import Flask, render_template, session
 
 from routes import (addcart, checkout, listorder, listprod, loaddata,
                     order, showcart)
-from routes import (admin, customer, display_image, inventory, login, logout,
+from routes import (account, admin, customer, display_image, inventory, login, logout,
                     product, ship, validate_login)
 
 # The Lab 7 views directory now contains a dynamic Jinja home page.
@@ -28,7 +28,7 @@ def index():
 
 for module in (loaddata, listorder, listprod, addcart, showcart, checkout, order,
                login, validate_login, logout, product, display_image,
-               admin, customer, inventory, ship):
+               admin, customer, account, inventory, ship):
     app.register_blueprint(module.bp)
 
 

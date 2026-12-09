@@ -20,7 +20,7 @@ class FakeCursor:
             return [(1, "Produce"), (2, "Instant Foods")]
         if self.products is not None:
             return self.products
-        return [(7, "Apple", Decimal("2.50"), "Produce", "img/1.jpg")]
+        return [(23, "Apple", Decimal("2.50"), "Produce", None)]
 
 
 class FakeConnection:
@@ -55,7 +55,7 @@ class ProductSearchTests(unittest.TestCase):
         self.assertIn("Produce", html)
         self.assertIn("$2.50", html)
         self.assertIn('class="product-card"', html)
-        self.assertIn('src="/static/img/1.jpg"', html)
+        self.assertIn('src="/static/img/23.jpg"', html)
         self.assertIn('class="product-grid"', html)
 
         sql, parameters = connection.cursor_instance.executions[1]
@@ -110,10 +110,10 @@ class ProductSearchTests(unittest.TestCase):
         self.assertIn("Try changing your search terms", html)
 
     @patch("routes.listprod.get_connection")
-    def test_products_without_uploaded_artwork_use_generated_illustrations(self, get_connection):
+    def test_products_without_uploaded_artwork_use_id_named_static_photo(self, get_connection):
         connection = FakeConnection(
             products=[
-                (1, "CATAN Base Game", Decimal("44.99"), "Strategy Games", None)
+                (23, "Azul", Decimal("39.99"), "Strategy Games", None)
             ]
         )
         get_connection.return_value = connection
@@ -123,21 +123,25 @@ class ProductSearchTests(unittest.TestCase):
 
         html = response.get_data(as_text=True)
         self.assertEqual(response.status_code, 200)
-        self.assertIn("product-art.svg", html)
-        self.assertIn("Illustration for CATAN Base Game", html)
+        self.assertIn('src="/static/img/23.jpg"', html)
+        self.assertNotIn("product-art.svg", html)
 
-    def test_generated_product_art_escapes_catalog_text(self):
+    @patch("routes.listprod.get_connection")
+    def test_products_without_matching_photo_show_coming_soon_message(self, get_connection):
+        connection = FakeConnection(
+            products=[
+                (9999, "Unillustrated game", Decimal("9.99"), "Strategy Games", None)
+            ]
+        )
+        get_connection.return_value = connection
+
         with app.test_client() as client:
-            response = client.get(
-                "/product-art.svg?title=%3Cscript%3Ebad()%3C%2Fscript%3E"
-                "&category=Strategy"
-            )
+            response = client.get("/listprod")
 
-        svg = response.get_data(as_text=True)
+        html = response.get_data(as_text=True)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.mimetype, "image/svg+xml")
-        self.assertIn("&lt;script&gt;bad()&lt;/script&gt;", svg)
-        self.assertNotIn("<script>", svg)
+        self.assertIn("Photo coming soon", html)
+        self.assertNotIn("product-art.svg", html)
 
 
 if __name__ == "__main__":

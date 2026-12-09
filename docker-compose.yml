@@ -58,6 +58,7 @@ services:
               touch /var/opt/mssql/.cosc304-init-complete
             fi
             /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -No -l 30 -b -i /scripts/SQLServer_orderdb_cart.ddl
+            /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -No -l 30 -b -i /scripts/SQLServer_orderdb_customer_userid.ddl
             wait "$$pid"
             
     app:

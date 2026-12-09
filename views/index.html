@@ -20,6 +20,7 @@
       <a href="/inventory">Warehouse Inventory</a>
       {% elif user_role == "customer" %}
       <a href="/customer">Customer Information</a>
+      <a href="/account">Edit Account</a>
       {% endif %}
       {% if user_name %}
       <a href="/logout">Log out</a>
@@ -72,6 +73,10 @@
       <a class="link-card" href="/customer">
         <h3>Customer information</h3>
         <p>View customer details.</p>
+      </a>
+      <a class="link-card" href="/account">
+        <h3>Edit account</h3>
+        <p>Update your contact and address details.</p>
       </a>
       {% endif %}
       {% if user_name %}

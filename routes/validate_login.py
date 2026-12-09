@@ -28,7 +28,7 @@ def validate_login():
         session.pop("loginMessage", None)
         return redirect(url_for("index"))
 
-    if username and password and username != admin_username:
+    if username and password and username.casefold() != admin_username.casefold():
         connection = None
         try:
             connection = get_connection()

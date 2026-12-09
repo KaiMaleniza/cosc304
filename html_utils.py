@@ -24,7 +24,10 @@ def html_page(title, body):
             '<a href="/inventory">Warehouse Inventory</a>'
         )
     elif user_role == "customer":
-        role_links = '<a href="/customer">Customer Information</a>'
+        role_links = (
+            '<a href="/customer">Customer Information</a>'
+            '<a href="/account">Edit Account</a>'
+        )
     login_link = (
         '<a href="/logout">Log out</a>'
         if has_request_context() and session.get("authenticatedUser")
