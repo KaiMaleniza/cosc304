@@ -1,10 +1,11 @@
-"""Provided route: display the current session's shopping cart."""
+"""Display and update the guest or signed-in customer's shopping cart."""
 
 import hmac
 import secrets
 from decimal import Decimal
 from flask import Blueprint, redirect, request, session, url_for
 from html_utils import escape_html, format_currency, html_page
+from routes.cart_storage import customer_id_for_session, save_customer_cart
 
 bp = Blueprint("showcart", __name__)
 
@@ -128,5 +129,8 @@ def update_cart():
         session["cart_message"] = "Choose a valid cart action."
         return redirect(url_for("showcart.show_cart"))
 
+    customer_id = customer_id_for_session()
+    if customer_id is not None:
+        save_customer_cart(customer_id, cart)
     session["productList"] = cart
     return redirect(url_for("showcart.show_cart"))

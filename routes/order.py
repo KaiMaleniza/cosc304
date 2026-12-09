@@ -68,6 +68,13 @@ def place_order():
             (total_amount, order_id)
         )
 
+        customer_id = session.get("authenticatedCustomerId")
+        if customer_id is not None:
+            cursor.execute(
+                "DELETE FROM customerCart WHERE customerId = ?",
+                (int(customer_id),),
+            )
+
         connection.commit()
 
         session.pop("productList", None)

@@ -1,9 +1,11 @@
-"""Provided route: add a product from the search results to the session cart."""
+"""Add a product to the guest or signed-in customer's cart."""
 
 import re
 from decimal import Decimal, InvalidOperation
 
 from flask import Blueprint, redirect, request, session, url_for
+
+from routes.cart_storage import customer_id_for_session, save_customer_cart
 
 bp = Blueprint("addcart", __name__)
 
@@ -24,8 +26,6 @@ def add_to_cart():
     if not name.strip() or not valid_price:
         return ('Invalid product information. <a href="/listprod">Return to products</a>', 400)
 
-    # Flask stores the cart in a signed browser session cookie. Reassign the
-    # mapping so Flask persists changes to nested session values.
     cart = dict(session.get("productList", {}))
     if product_id in cart:
         product = dict(cart[product_id])
@@ -33,5 +33,8 @@ def add_to_cart():
     else:
         product = {"id": product_id, "name": name, "price": float(price), "quantity": 1}
     cart[product_id] = product
+    customer_id = customer_id_for_session()
+    if customer_id is not None:
+        save_customer_cart(customer_id, cart)
     session["productList"] = cart
     return redirect(url_for("showcart.show_cart"))
