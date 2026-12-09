@@ -99,10 +99,12 @@
     <p>Use these controls to test shipping with the sample database:</p>
     <div class="shipment-test-actions">
       <form method="post" action="/ship">
+        <input type="hidden" name="csrf_token" value="{{ ship_csrf_token }}">
         <input type="hidden" name="orderId" value="1">
         <button type="submit">Process order 1</button>
       </form>
       <form method="post" action="/ship">
+        <input type="hidden" name="csrf_token" value="{{ ship_csrf_token }}">
         <input type="hidden" name="orderId" value="3">
         <button type="submit">Process order 3</button>
       </form>

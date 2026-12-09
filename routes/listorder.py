@@ -4,6 +4,7 @@ from flask import Blueprint, current_app
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
 from routes.auth import require_admin
+from routes.ship import ship_csrf_token
 
 bp = Blueprint("listorder", __name__)
 
@@ -19,8 +20,17 @@ def list_orders():
         connection = get_connection()
         cursor = connection.cursor()
 
-        cursor.execute("SELECT orderId, orderDate, customerId, totalAmount FROM ordersummary")
+        cursor.execute(
+            """
+            SELECT os.orderId, os.orderDate, os.customerId, os.totalAmount,
+                   s.shipmentId
+            FROM ordersummary AS os
+            LEFT JOIN shipment AS s ON s.orderId = os.orderId
+            ORDER BY os.orderDate DESC, os.orderId DESC
+            """
+        )
         orders = cursor.fetchall()
+        csrf_token = ship_csrf_token()
 
         content = "<h1>Order List</h1>"
 
@@ -36,13 +46,15 @@ def list_orders():
                         <th>Customer ID</th>
                         <th>Total Amount</th>
                         <th>Ordered Products</th>
+                        <th>Shipment Status</th>
+                        <th>Action</th>
                     </tr>
                 </thead>
                 <tbody>
             """
 
             for order in orders:
-                order_id, order_date, customer_id, total_amount = order
+                order_id, order_date, customer_id, total_amount, shipment_id = order
 
                 item_sql = """
                     SELECT p.productName, op.quantity, op.price 
@@ -70,6 +82,16 @@ def list_orders():
                 content += f"<td>{escape_html(str(customer_id))}</td>"
                 content += f"<td>{format_currency(total_amount)}</td>"
                 content += f"<td>{products_html}</td>"
+                if shipment_id is not None:
+                    content += "<td>Shipped</td><td>&mdash;</td>"
+                else:
+                    content += (
+                        "<td>Not shipped</td><td>"
+                        '<form method="post" action="/ship">'
+                        f'<input type="hidden" name="csrf_token" value="{escape_html(csrf_token)}">'
+                        f'<input type="hidden" name="orderId" value="{escape_html(order_id)}">'
+                        '<button type="submit">Ship</button></form></td>'
+                    )
                 content += "</tr>"
 
             content += "</tbody></table>"

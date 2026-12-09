@@ -17,3 +17,7 @@ the default administrator credentials.
 Customers can create an account from the login page, then edit their name and
 contact/address details from the customer page. Login username and password
 are not editable through the profile form.
+
+Admins can ship eligible orders directly from the all-orders page. The list
+shows which orders are already shipped; insufficient inventory prevents
+shipment and leaves stock unchanged.

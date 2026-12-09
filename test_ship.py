@@ -59,6 +59,13 @@ class ShipmentTests(unittest.TestCase):
         with client.session_transaction() as session:
             session["authenticatedUser"] = "admin"
             session["userRole"] = "admin"
+            session["ship_csrf_token"] = "test-ship-token"
+
+    def ship_order(self, client, order_id="8"):
+        return client.post(
+            "/ship",
+            data={"orderId": order_id, "csrf_token": "test-ship-token"},
+        )
 
     @patch("routes.ship.get_connection")
     def test_post_shipment_updates_all_inventory_and_commits(self, get_connection):
@@ -68,7 +75,7 @@ class ShipmentTests(unittest.TestCase):
 
         with app.test_client() as client:
             self.sign_in_as_admin(client)
-            response = client.post("/ship", data={"orderId": "8"})
+            response = self.ship_order(client)
 
         self.assertEqual(response.status_code, 200)
         self.assertIn("Shipment Successful", response.get_data(as_text=True))
@@ -112,7 +119,7 @@ class ShipmentTests(unittest.TestCase):
 
         with app.test_client() as client:
             self.sign_in_as_admin(client)
-            response = client.post("/ship", data={"orderId": "8"})
+            response = self.ship_order(client)
 
         self.assertEqual(response.status_code, 400)
         self.assertIn("Insufficient inventory", response.get_data(as_text=True))
@@ -133,7 +140,7 @@ class ShipmentTests(unittest.TestCase):
 
         with app.test_client() as client:
             self.sign_in_as_admin(client)
-            response = client.post("/ship", data={"orderId": "8"})
+            response = self.ship_order(client)
 
         self.assertEqual(response.status_code, 409)
         self.assertIn("already been shipped", response.get_data(as_text=True))
@@ -147,6 +154,16 @@ class ShipmentTests(unittest.TestCase):
             response = client.get("/ship?orderId=8")
 
         self.assertEqual(response.status_code, 405)
+
+    @patch("routes.ship.get_connection")
+    def test_expired_ship_form_is_rejected(self, get_connection):
+        with app.test_client() as client:
+            self.sign_in_as_admin(client)
+            response = client.post("/ship", data={"orderId": "8"})
+
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("Your form expired", response.get_data(as_text=True))
+        get_connection.assert_not_called()
 
 
 if __name__ == "__main__":

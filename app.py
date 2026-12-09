@@ -23,6 +23,9 @@ def index():
         "index.html",
         user_name=session.get("authenticatedUser"),
         user_role=session.get("userRole"),
+        ship_csrf_token=ship.ship_csrf_token()
+        if session.get("userRole") == "admin"
+        else None,
     )
 
 

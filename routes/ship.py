@@ -1,6 +1,9 @@
 """Process an order as an all-or-nothing, one-time shipment."""
 
-from flask import Blueprint, current_app, request
+import hmac
+import secrets
+
+from flask import Blueprint, current_app, request, session
 from db import get_connection
 from html_utils import escape_html, html_page
 from routes.auth import require_admin
@@ -8,11 +11,36 @@ from routes.auth import require_admin
 bp = Blueprint("ship", __name__)
 
 
+def ship_csrf_token():
+    token = session.get("ship_csrf_token")
+    if token is None:
+        token = secrets.token_urlsafe(32)
+        session["ship_csrf_token"] = token
+    return token
+
+
+def valid_ship_csrf_token():
+    expected = session.get("ship_csrf_token")
+    submitted = request.form.get("csrf_token", "")
+    return (
+        isinstance(expected, str)
+        and bool(submitted)
+        and hmac.compare_digest(expected.encode("utf-8"), submitted.encode("utf-8"))
+    )
+
+
 @bp.post("/ship")
 def ship_order():
     redirect_response = require_admin()
     if redirect_response is not None:
         return redirect_response
+    if not valid_ship_csrf_token():
+        return html_page(
+            "Shipment Processing",
+            '<h1>Process Shipment</h1><p role="alert">Your form expired. '
+            'Return to the order list and try again.</p>'
+            '<p><a href="/listorder">Back to all orders</a></p>',
+        ), 400
 
     raw_order_id = request.form.get("orderId", "")
 
@@ -24,7 +52,7 @@ def ship_order():
         return html_page("Shipment Processing", """
             <h1>Process Shipment</h1>
             <p>Invalid order ID.</p>
-            <p><a href="/">Main Page</a></p>
+            <p><a href="/listorder">Back to all orders</a></p>
         """), 400
 
     connection = None
@@ -41,7 +69,7 @@ def ship_order():
             return html_page("Shipment Processing", f"""
                 <h1>Order Already Shipped</h1>
                 <p>Order {escape_html(order_id)} has already been shipped.</p>
-                <p><a href="/">Main Page</a></p>
+                <p><a href="/listorder">Back to all orders</a></p>
             """), 409
 
         cursor.execute(
@@ -54,7 +82,7 @@ def ship_order():
             return html_page("Shipment Processing", f"""
                 <h1>Process Shipment</h1>
                 <p>No order was found for order ID {escape_html(order_id)}.</p>
-                <p><a href="/">Main Page</a></p>
+                <p><a href="/listorder">Back to all orders</a></p>
             """), 404
 
         inventory_updates = []
@@ -64,7 +92,7 @@ def ship_order():
                 return html_page("Shipment Processing", f"""
                     <h1>Process Shipment</h1>
                     <p>Invalid quantity for product {escape_html(product_id)}.</p>
-                    <p><a href="/">Main Page</a></p>
+                    <p><a href="/listorder">Back to all orders</a></p>
                 """), 400
 
             cursor.execute(
@@ -78,7 +106,7 @@ def ship_order():
                 return html_page("Shipment Processing", f"""
                     <h1>Process Shipment</h1>
                     <p>Insufficient inventory for product {escape_html(product_id)}.</p>
-                    <p><a href="/">Main Page</a></p>
+                    <p><a href="/listorder">Back to all orders</a></p>
                 """), 400
 
             available = inventory[0]
@@ -89,7 +117,7 @@ def ship_order():
                     <p>Insufficient inventory for product {escape_html(product_id)}:
                        ordered {escape_html(ordered_quantity)}, but only
                        {escape_html(available or 0)} available.</p>
-                    <p><a href="/">Main Page</a></p>
+                    <p><a href="/listorder">Back to all orders</a></p>
                 """), 400
 
             inventory_updates.append((product_id, ordered_quantity))
@@ -113,7 +141,7 @@ def ship_order():
         return html_page("Shipment Processing", f"""
             <h1>Shipment Successful</h1>
             <p>Order {escape_html(order_id)} was shipped from warehouse 1.</p>
-            <p><a href="/">Main Page</a></p>
+            <p><a href="/listorder">Back to all orders</a></p>
         """)
     except Exception:
         if connection is not None:
@@ -122,7 +150,7 @@ def ship_order():
         return html_page("Shipment Processing", """
             <h1>Process Shipment</h1>
             <p>Unable to process the shipment. No inventory changes were saved.</p>
-            <p><a href="/">Main Page</a></p>
+            <p><a href="/listorder">Back to all orders</a></p>
         """), 500
     finally:
         if connection is not None:

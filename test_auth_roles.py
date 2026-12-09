@@ -69,6 +69,7 @@ class AuthenticationRoleTests(unittest.TestCase):
             self.assertIn('href="/listorder"', admin_html)
             self.assertIn('href="/inventory"', admin_html)
             self.assertNotIn('href="/customer"', admin_html)
+            self.assertIn('name="csrf_token"', admin_html)
 
             with client.session_transaction() as session:
                 session["authenticatedUser"] = "player"
