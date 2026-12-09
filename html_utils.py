@@ -15,6 +15,16 @@ def format_currency(value):
 
 
 def html_page(title, body):
+    user_role = session.get("userRole") if has_request_context() else None
+    role_links = ""
+    if user_role == "admin":
+        role_links = (
+            '<a href="/listorder">All Orders</a>'
+            '<a href="/admin">Admin Report</a>'
+            '<a href="/inventory">Warehouse Inventory</a>'
+        )
+    elif user_role == "customer":
+        role_links = '<a href="/customer">Customer Information</a>'
     login_link = (
         '<a href="/logout">Log out</a>'
         if has_request_context() and session.get("authenticatedUser")
@@ -36,9 +46,7 @@ def html_page(title, body):
               <a href="/">Home</a>
               <a href="/listprod">Shop</a>
               <a href="/showcart">Cart</a>
-              <a href="/listorder">All Orders</a>
-              <a href="/customer">Customer Information</a>
-              <a href="/admin">Admin Report</a>
+              {role_links}
               {login_link}
             </nav>
           </div>

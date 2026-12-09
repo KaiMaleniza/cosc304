@@ -99,6 +99,7 @@ class CartPersistenceTests(unittest.TestCase):
             self.log_in(client)
             with client.session_transaction() as session:
                 self.assertEqual(session["productList"]["1"]["quantity"], 2)
+                self.assertEqual(session["userRole"], "customer")
 
             response = client.get(
                 "/addcart?id=1&name=CATAN%20Base%20Game&price=44.99"

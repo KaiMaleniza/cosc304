@@ -3,14 +3,14 @@
 from flask import Blueprint, current_app, session
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
-from routes.auth import require_login
+from routes.auth import require_customer
 
 bp = Blueprint("customer", __name__)
 
 
 @bp.get("/customer")
 def customer_information():
-    redirect_response = require_login()
+    redirect_response = require_customer()
     if redirect_response is not None:
         return redirect_response
 

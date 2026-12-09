@@ -99,6 +99,7 @@ class ProductReviewTests(unittest.TestCase):
         with app.test_client() as client:
             with client.session_transaction() as session:
                 session["authenticatedUser"] = "tester"
+                session["userRole"] = "customer"
                 session["product_review_csrf_token"] = "test-token"
             response = client.post(
                 "/product/review",
@@ -126,6 +127,7 @@ class ProductReviewTests(unittest.TestCase):
         with app.test_client() as client:
             with client.session_transaction() as session:
                 session["authenticatedUser"] = "tester"
+                session["userRole"] = "customer"
                 session["product_review_csrf_token"] = "test-token"
             response = client.post(
                 "/product/review",
@@ -154,6 +156,7 @@ class ProductReviewTests(unittest.TestCase):
         with app.test_client() as client:
             with client.session_transaction() as session:
                 session["authenticatedUser"] = "tester"
+                session["userRole"] = "customer"
                 session["product_review_csrf_token"] = "test-token"
             response = client.post(
                 "/product/review",
@@ -188,6 +191,7 @@ class ProductReviewTests(unittest.TestCase):
                 with app.test_client() as client:
                     with client.session_transaction() as session:
                         session["authenticatedUser"] = "tester"
+                        session["userRole"] = "customer"
                         session["product_review_csrf_token"] = "test-token"
                     response = client.post(
                         "/product/review",

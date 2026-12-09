@@ -6,7 +6,7 @@ from decimal import Decimal
 from flask import Blueprint, current_app, request
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
-from routes.auth import require_login
+from routes.auth import require_admin
 
 bp = Blueprint("admin", __name__)
 
@@ -61,7 +61,7 @@ def render_bar_chart(rows, aria_label, chart_type, empty_message):
 
 @bp.get("/admin")
 def admin_report():
-    redirect_response = require_login()
+    redirect_response = require_admin()
     if redirect_response is not None:
         return redirect_response
 

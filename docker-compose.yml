@@ -72,6 +72,8 @@ services:
             - ./:/app
         environment:
             FLASK_SECRET_KEY: 'cosc304-local-lab-session-secret'
+            ADMIN_USERNAME: ${ADMIN_USERNAME:-admin}
+            ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin}
             DB_HOST: cosc304_sqlserver
             DB_USER: sa
             DB_PASSWORD: '304#sa#pw'

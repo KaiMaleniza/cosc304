@@ -71,10 +71,10 @@ class AdminReportTests(unittest.TestCase):
         self.assertIsNone(end)
         self.assertIn("on or before", error)
 
-    @patch("routes.admin.require_login", return_value=None)
+    @patch("routes.admin.require_admin", return_value=None)
     @patch("routes.admin.get_connection")
     def test_admin_report_returns_summary_and_charts_for_filtered_rows(
-        self, get_connection, _require_login
+        self, get_connection, _require_admin
     ):
         connection = FakeConnection()
         get_connection.return_value = connection
@@ -102,10 +102,10 @@ class AdminReportTests(unittest.TestCase):
             self.assertIn("os.orderDate < ?", sql)
             self.assertEqual(parameters, ("2026-11-01", "2026-11-22"))
 
-    @patch("routes.admin.require_login", return_value=None)
+    @patch("routes.admin.require_admin", return_value=None)
     @patch("routes.admin.get_connection")
     def test_admin_report_shows_empty_charts_when_no_orders(
-        self, get_connection, _require_login
+        self, get_connection, _require_admin
     ):
         cursor = FakeCursor(summary=(0, 0))
         get_connection.return_value = FakeConnection(cursor)
@@ -121,8 +121,8 @@ class AdminReportTests(unittest.TestCase):
         self.assertIn("No category sales data", html)
         self.assertIn("No product sales data", html)
 
-    @patch("routes.admin.require_login", return_value=None)
-    def test_admin_report_rejects_inverted_range(self, _require_login):
+    @patch("routes.admin.require_admin", return_value=None)
+    def test_admin_report_rejects_inverted_range(self, _require_admin):
         with app.test_client() as client:
             response = client.get("/admin?start=2026-11-21&end=2026-11-01")
 

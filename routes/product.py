@@ -7,7 +7,7 @@ from textwrap import wrap
 from flask import Blueprint, Response, current_app, redirect, request, session, url_for
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
-from routes.auth import require_login
+from routes.auth import require_customer
 
 bp = Blueprint("product", __name__)
 
@@ -119,6 +119,8 @@ def _render_review_section(product_id, summary, review_rows, authenticated_user)
         review_form = _render_review_form(
             product_id, form_token, rating, comment, error, notice
         )
+    elif session.get("userRole") == "admin":
+        review_form = "<p>Customer accounts can submit reviews.</p>"
     else:
         login_url = url_for("login.login_page")
         review_form = (
@@ -247,7 +249,11 @@ def product_details():
             product_id,
             review_summary,
             review_rows,
-            session.get("authenticatedUser"),
+            (
+                session.get("authenticatedUser")
+                if session.get("userRole") == "customer"
+                else None
+            ),
         )
 
         content = f"""
@@ -281,7 +287,7 @@ def product_details():
 
 @bp.post("/product/review")
 def submit_review():
-    redirect_response = require_login()
+    redirect_response = require_customer()
     if redirect_response is not None:
         return redirect_response
 

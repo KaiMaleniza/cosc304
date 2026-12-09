@@ -22,5 +22,6 @@ def login_page():
           </label></p>
           <p><button type="submit">Log In</button></p>
         </form>
+        <p>Administrators: use <code>admin</code> / <code>admin</code>.</p>
         <p><a href="/">Main Page</a></p>
     """)

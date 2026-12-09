@@ -55,6 +55,11 @@ class ShipmentTests(unittest.TestCase):
     def setUp(self):
         app.config.update(TESTING=True)
 
+    def sign_in_as_admin(self, client):
+        with client.session_transaction() as session:
+            session["authenticatedUser"] = "admin"
+            session["userRole"] = "admin"
+
     @patch("routes.ship.get_connection")
     def test_post_shipment_updates_all_inventory_and_commits(self, get_connection):
         cursor = FakeCursor()
@@ -62,6 +67,7 @@ class ShipmentTests(unittest.TestCase):
         get_connection.return_value = connection
 
         with app.test_client() as client:
+            self.sign_in_as_admin(client)
             response = client.post("/ship", data={"orderId": "8"})
 
         self.assertEqual(response.status_code, 200)
@@ -105,6 +111,7 @@ class ShipmentTests(unittest.TestCase):
         get_connection.return_value = connection
 
         with app.test_client() as client:
+            self.sign_in_as_admin(client)
             response = client.post("/ship", data={"orderId": "8"})
 
         self.assertEqual(response.status_code, 400)
@@ -125,6 +132,7 @@ class ShipmentTests(unittest.TestCase):
         get_connection.return_value = connection
 
         with app.test_client() as client:
+            self.sign_in_as_admin(client)
             response = client.post("/ship", data={"orderId": "8"})
 
         self.assertEqual(response.status_code, 409)

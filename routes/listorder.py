@@ -3,12 +3,17 @@
 from flask import Blueprint, current_app
 from db import get_connection
 from html_utils import escape_html, format_currency, html_page
+from routes.auth import require_admin
 
 bp = Blueprint("listorder", __name__)
 
 
 @bp.get("/listorder")
 def list_orders():
+    redirect_response = require_admin()
+    if redirect_response is not None:
+        return redirect_response
+
     connection = None
     try:
         connection = get_connection()

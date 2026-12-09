@@ -3,12 +3,17 @@
 from flask import Blueprint, current_app, request
 from db import get_connection
 from html_utils import escape_html, html_page
+from routes.auth import require_admin
 
 bp = Blueprint("ship", __name__)
 
 
 @bp.post("/ship")
 def ship_order():
+    redirect_response = require_admin()
+    if redirect_response is not None:
+        return redirect_response
+
     raw_order_id = request.form.get("orderId", "")
 
     try:

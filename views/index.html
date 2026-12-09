@@ -14,9 +14,13 @@
       <a href="/">Home</a>
       <a href="/listprod">Shop</a>
       <a href="/showcart">Cart</a>
+      {% if user_role == "admin" %}
       <a href="/listorder">All Orders</a>
-      <a href="/customer">Customer Information</a>
       <a href="/admin">Admin Report</a>
+      <a href="/inventory">Warehouse Inventory</a>
+      {% elif user_role == "customer" %}
+      <a href="/customer">Customer Information</a>
+      {% endif %}
       {% if user_name %}
       <a href="/logout">Log out</a>
       {% else %}
@@ -51,18 +55,25 @@
         <h3>Shopping cart</h3>
         <p>Review the products in your cart.</p>
       </a>
+      {% if user_role == "admin" %}
       <a class="link-card" href="/listorder">
         <h3>All orders</h3>
         <p>View orders and their products.</p>
-      </a>
-      <a class="link-card" href="/customer">
-        <h3>Customer information</h3>
-        <p>View customer details.</p>
       </a>
       <a class="link-card" href="/admin">
         <h3>Administrator report</h3>
         <p>Review sales summaries and daily totals.</p>
       </a>
+      <a class="link-card" href="/inventory">
+        <h3>Warehouse inventory</h3>
+        <p>View stock levels and update warehouse quantities and prices.</p>
+      </a>
+      {% elif user_role == "customer" %}
+      <a class="link-card" href="/customer">
+        <h3>Customer information</h3>
+        <p>View customer details.</p>
+      </a>
+      {% endif %}
       {% if user_name %}
       <a class="link-card" href="/logout">
         <h3>Log out</h3>
@@ -77,6 +88,7 @@
     </div>
   </section>
 
+  {% if user_role == "admin" %}
   <details class="utility-panel">
     <summary>Shipment test links</summary>
     <p>Use these controls to test shipping with the sample database:</p>
@@ -91,6 +103,7 @@
       </form>
     </div>
   </details>
+  {% endif %}
 </main>
 <footer class="site-footer">Manhar and Kai's Games</footer>
 </body>

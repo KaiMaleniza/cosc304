@@ -9,6 +9,7 @@ bp = Blueprint("logout", __name__)
 def log_out():
     session.pop("authenticatedUser", None)
     session.pop("authenticatedCustomerId", None)
+    session.pop("userRole", None)
     session.pop("productList", None)
     session.pop("loginMessage", None)
     return redirect(url_for("index"))
