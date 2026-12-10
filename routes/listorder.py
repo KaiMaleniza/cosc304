@@ -23,7 +23,7 @@ def list_orders():
         cursor.execute(
             """
             SELECT os.orderId, os.orderDate, os.customerId, os.totalAmount,
-                   s.shipmentId
+                   s.orderId AS shippedOrderId
             FROM ordersummary AS os
             LEFT JOIN shipment AS s ON s.orderId = os.orderId
             ORDER BY os.orderDate DESC, os.orderId DESC
@@ -54,7 +54,7 @@ def list_orders():
             """
 
             for order in orders:
-                order_id, order_date, customer_id, total_amount, shipment_id = order
+                order_id, order_date, customer_id, total_amount, shipped_order_id = order
 
                 item_sql = """
                     SELECT p.productName, op.quantity, op.price 
@@ -82,7 +82,7 @@ def list_orders():
                 content += f"<td>{escape_html(str(customer_id))}</td>"
                 content += f"<td>{format_currency(total_amount)}</td>"
                 content += f"<td>{products_html}</td>"
-                if shipment_id is not None:
+                if shipped_order_id is not None:
                     content += "<td>Shipped</td><td>&mdash;</td>"
                 else:
                     content += (

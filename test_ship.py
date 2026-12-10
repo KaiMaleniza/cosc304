@@ -17,7 +17,7 @@ class FakeCursor:
         self.executions.append((sql, parameters))
 
     def fetchone(self):
-        if "SELECT shipmentId FROM shipment" in self.last_query:
+        if "SELECT orderId FROM shipment" in self.last_query:
             return (42,) if self.already_shipped else None
         if "SELECT quantity FROM productinventory" in self.last_query:
             product_id = self.executions[-1][1][0]
@@ -85,7 +85,7 @@ class ShipmentTests(unittest.TestCase):
             "UPDLOCK, HOLDLOCK",
             next(
                 sql for sql, _ in cursor.executions
-                if "SELECT shipmentId FROM shipment" in sql
+                if "SELECT orderId FROM shipment" in sql
             ),
         )
         shipment_sql, shipment_parameters = next(

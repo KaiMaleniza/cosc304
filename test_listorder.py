@@ -8,10 +8,12 @@ class OrderListCursor:
     def __init__(self):
         self.last_query = ""
         self.parameters = None
+        self.queries = []
 
     def execute(self, query, parameters=None):
         self.last_query = query
         self.parameters = parameters
+        self.queries.append(query)
 
     def fetchall(self):
         if "FROM ordersummary AS os" in self.last_query:
@@ -66,6 +68,13 @@ class OrderListTests(unittest.TestCase):
         self.assertEqual(html.count(">Ship</button>"), 1)
         self.assertIn("CATAN Base Game", html)
         self.assertIn("Dutch Blitz", html)
+        order_query = next(
+            query
+            for query in connection.cursor_instance.queries
+            if "FROM ordersummary AS os" in query
+        )
+        self.assertIn("s.orderId AS shippedOrderId", order_query)
+        self.assertNotIn("s.shipmentId", order_query)
 
 
 if __name__ == "__main__":

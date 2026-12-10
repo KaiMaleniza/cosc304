@@ -60,6 +60,14 @@ services:
             /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -No -l 30 -b -i /scripts/SQLServer_orderdb_cart.ddl
             /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -No -l 30 -b -i /scripts/SQLServer_orderdb_customer_userid.ddl
             wait "$$pid"
+        healthcheck:
+            test:
+                - CMD-SHELL
+                - /opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -d orders -No -l 5 -b -Q "SELECT TOP (0) orderId FROM ordersummary; SELECT TOP (0) orderId FROM shipment;" > /dev/null 2>&1
+            interval: 5s
+            timeout: 10s
+            retries: 60
+            start_period: 30s
             
     app:
         build:
@@ -67,7 +75,8 @@ services:
             dockerfile: Dockerfile
         image: cosc304-python
         depends_on:
-            - cosc304-sqlserver
+            cosc304-sqlserver:
+                condition: service_healthy
         container_name: cosc304-python
         volumes:
             - ./:/app

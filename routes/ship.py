@@ -60,7 +60,7 @@ def ship_order():
         connection = get_connection()
         cursor = connection.cursor()
         cursor.execute(
-            """SELECT shipmentId FROM shipment WITH (UPDLOCK, HOLDLOCK)
+            """SELECT orderId FROM shipment WITH (UPDLOCK, HOLDLOCK)
                WHERE orderId = ?""",
             (order_id,),
         )
